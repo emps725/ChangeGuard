@@ -419,3 +419,50 @@ section {
   margin-top: 6px;
   color: #c3bada;
 }
+.mapTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px;
+  background: #14131f;
+  align-items: center;
+}
+.mapTools select {
+  width: min(100%, 360px);
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+}
+.mapTools .active,
+.jump {
+  color: #cab1ff;
+  border-color: #695381;
+}
+.jump {
+  font-size: 12px;
+  margin: 12px 0 6px;
+  display: block;
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.detail {
+  max-height: 535px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.detail pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.legend {
+  padding: 0 18px;
+  color: #c2bed7;
+  font-size: 13px;
+}
+.react-flow__node-default span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
