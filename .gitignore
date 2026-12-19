@@ -7,3 +7,6 @@ workspace/
 
 
 
+
+node_modules/
+dist/
