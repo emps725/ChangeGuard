@@ -4,7 +4,7 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlparse
 
-from git import GitCommandError, Repo
+import subprocess
 
 
 class RepositoryManagerError(Exception):
@@ -22,9 +22,7 @@ class RepositoryManager:
 
     def clone(self, repository_url: str) -> dict[str, str]:
         if not self._is_supported_url(repository_url):
-            raise RepositoryManagerError(
-                "Repository URL must use http:// or https://."
-            )
+            raise RepositoryManagerError("Repository URL must use http:// or https://.")
 
         repository_id = uuid.uuid4().hex
         destination = (self.workspace_root / repository_id).resolve()
@@ -33,11 +31,32 @@ class RepositoryManager:
             raise RepositoryManagerError("Invalid repository workspace path.")
 
         try:
-            Repo.clone_from(repository_url, destination)
-        except GitCommandError as exc:
+            subprocess.run(
+                [
+                    "git",
+                    "clone",
+                    "--no-checkout",
+                    "--",
+                    repository_url,
+                    str(destination),
+                ],
+                check=True,
+                capture_output=True,
+                env={
+                    **os.environ,
+                    "GIT_TERMINAL_PROMPT": "0",
+                    "GIT_CONFIG_COUNT": "2",
+                    "GIT_CONFIG_KEY_0": "credential.helper",
+                    "GIT_CONFIG_VALUE_0": "",
+                    "GIT_CONFIG_KEY_1": "http.followRedirects",
+                    "GIT_CONFIG_VALUE_1": "false",
+                },
+                timeout=60,
+            )
+        except subprocess.SubprocessError as exc:
             shutil.rmtree(destination, ignore_errors=True)
             raise RepositoryManagerError(
-                f"Could not clone repository: {exc.stderr or exc}"
+                "Could not clone public repository within 60 seconds. Check Git and the URL."
             ) from exc
         except (OSError, ValueError) as exc:
             shutil.rmtree(destination, ignore_errors=True)

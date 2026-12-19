@@ -4,3 +4,6 @@ gitpython>=3.1,<4.0
 pydantic>=2.10,<3.0
 httpx>=0.28,<1.0
 pytest>=8.3,<9.0
+networkx>=3.3,<4
+langgraph>=1,<2
+python-dotenv>=1,<2
