@@ -136,13 +136,13 @@ def run(report, provider, progress, ask=generate):
         report["recommendations"].append(issue["endpoint"] + " · " + issue["action"])
     if not report["changed"]:
         report["summary"] = (
-            "No Python changes. See Architecture for any supported HTTP changes."
+            "No indexed source changes. Review the Git diff and repository map."
         )
         if not report["changed_files"]:
             report["risk"] = score(0, 0, 0)
         return
     report["summary"] = (
-        "Static analysis found potential import or HTTP dependencies. Review the cited lines."
+        "Static analysis traced imports and supported HTTP calls. Review the cited lines."
     )
     c = t = None
     if report["parse_complete"]:

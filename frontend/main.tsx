@@ -1,7 +1,13 @@
 import Architecture from "./Architecture";
 import { useState as state, useEffect as effect } from "react";
 import { createRoot } from "react-dom/client";
-import { ReactFlow, Background, Controls, Position } from "@xyflow/react";
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  Position,
+  MarkerType,
+} from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { motion } from "motion/react";
 import {
@@ -42,13 +48,19 @@ const demo = {
 };
 function MapView({ r, pick, selected }) {
   const nodes = r.nodes.map((n, i) => {
-    const siblings = r.nodes.filter((m) => m.depth === n.depth);
+    const siblings = r.nodes.filter((m) => m.column === n.column);
     const color =
-      n.depth === 0 ? "#ff977e" : n.depth === 1 ? "#c3a0ff" : "#7eddd6";
+      n.depth == null
+        ? "#aed4ff"
+        : n.depth === 0
+          ? "#ff977e"
+          : n.depth === 1
+            ? "#c3a0ff"
+            : "#7eddd6";
     return {
       id: n.id,
       position: {
-        x: n.depth * 236,
+        x: n.column * 234,
         y: (siblings.indexOf(n) - (siblings.length - 1) / 2) * 148,
       },
       sourcePosition: Position.Right,
@@ -66,34 +78,31 @@ function MapView({ r, pick, selected }) {
           >
             <div style={{ color }}>
               <FileCode2 size={16} />
-              {n.depth === 0
-                ? "Changed"
-                : n.depth === 1
-                  ? "Direct"
-                  : "Indirect"}
+              {n.depth == null
+                ? "Module"
+                : n.depth === 0
+                  ? "Changed"
+                  : n.depth === 1
+                    ? "Direct"
+                    : "Indirect"}
             </div>
-            {n.id}
+            <span title={n.id}>{n.id.split("/").slice(-2).join("/")}</span>
           </motion.div>
         ),
       },
     };
   });
-  const edges = r.edges
-    .filter(
-      (e, i, a) =>
-        a.findIndex((f) => f.source === e.source && f.target === e.target) ===
-        i,
-    )
-    .map((e, i) => ({
-      id: String(i),
-      source: e.source,
-      target: e.target,
-      animated: true,
-      style: {
-        stroke: e.target === selected ? "#e4ceff" : "#9578f2",
-        strokeWidth: 2.4,
-      },
-    }));
+  const edges = r.edges.map((e, i) => ({
+    id: String(i),
+    source: e.source,
+    target: e.target,
+    animated: e.target === selected || e.source === selected,
+    markerEnd: { type: MarkerType.ArrowClosed, color: "#c4adff" },
+    style: {
+      stroke: e.target === selected ? "#e4ceff" : "#9578f2",
+      strokeWidth: 2.4,
+    },
+  }));
   return (
     <ReactFlow
       nodes={nodes}
@@ -111,11 +120,214 @@ function MapView({ r, pick, selected }) {
     </ReactFlow>
   );
 }
+function DependencyView({ r }) {
+  const full = r.repository_graph;
+  const [overview, toggle] = state(!r.nodes.length);
+  const nodes = overview
+    ? (full?.files || []).map((id) => ({
+        id,
+        depth: null,
+        commit: r.target_commit,
+        path: [],
+        refs: [],
+      }))
+    : r.nodes;
+  const ids = new Set(nodes.map((n) => n.id));
+  const links = overview ? full?.edges || [] : r.edges;
+  const distinct = new Map();
+  for (const edge of links) {
+    const key = JSON.stringify([edge.source, edge.target]);
+    if (!distinct.has(key)) distinct.set(key, edge);
+  }
+  const edges = [...distinct.values()];
+  const degree = new Map();
+  for (const edge of edges)
+    degree.set(edge.source, (degree.get(edge.source) || 0) + 1);
+  const ranked = [...nodes].sort(
+    (a, b) => (degree.get(b.id) || 0) - (degree.get(a.id) || 0),
+  );
+  const [choice, choose] = state("");
+  const [focus, narrow] = state(nodes.length > 12);
+  const selected = ids.has(choice) ? choice : ranked[0]?.id;
+  const n = nodes.find((x) => x.id === selected);
+  const nearby = edges.filter((e) => [e.source, e.target].includes(selected));
+  const before = new Set(
+    nearby.filter((e) => e.target === selected).map((e) => e.source),
+  );
+  const after = new Set(
+    nearby.filter((e) => e.source === selected).map((e) => e.target),
+  );
+  const visible = focus
+    ? nodes.filter(
+        (x) => x.id === selected || before.has(x.id) || after.has(x.id),
+      )
+    : nodes;
+  const display = visible.map((node, i) => ({
+    ...node,
+    column: focus
+      ? node.id === selected
+        ? 1
+        : before.has(node.id)
+          ? 0
+          : 2
+      : nodes.length > 10 || overview
+        ? i % Math.ceil(Math.sqrt(nodes.length))
+        : node.depth,
+  }));
+  const evidence = new Map(r.evidence.map((x) => [x.id, x]));
+  function changeMode(value) {
+    toggle(value);
+    choose("");
+    narrow((value ? full.files : r.nodes).length > 12);
+  }
+  return (
+    <>
+      <div className="mapTools">
+        <button
+          disabled={!r.nodes.length}
+          className={!overview ? "active" : ""}
+          onClick={() => changeMode(false)}
+        >
+          Changed & affected · {r.nodes.length}
+        </button>
+        {full && (
+          <button
+            className={overview ? "active" : ""}
+            onClick={() => changeMode(true)}
+          >
+            Repository · {full.files.length}
+          </button>
+        )}
+        {n && (
+          <>
+            <select
+              aria-label="Explore file"
+              value={selected}
+              onChange={(e) => choose(e.target.value)}
+            >
+              {ranked.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.id}
+                </option>
+              ))}
+            </select>
+            <button onClick={() => narrow(!focus)}>
+              {focus ? "Show all" : "Focus on file"}
+            </button>
+          </>
+        )}
+      </div>
+      {!n ? (
+        <article>
+          {r.diff_only
+            ? r.summary
+            : full
+              ? "No supported source files were indexed. Check Code diff."
+              : "This saved report predates the module graph. Run Analyze changes again."}
+        </article>
+      ) : (
+        <div className="grid">
+          <section>
+            <div className="map">
+              <MapView
+                key={String(overview) + (focus ? selected : "all")}
+                r={{ nodes: display, edges: focus ? nearby : edges }}
+                selected={selected}
+                pick={choose}
+              />
+            </div>
+            <p className="legend">
+              {overview ? "Target snapshot" : "Base and target"} ·{" "}
+              {display.length} of {nodes.length} files · Provider → dependent
+            </p>
+          </section>
+          <aside className="detail">
+            <small className="purple">
+              <ScanLine />
+              SOURCE EVIDENCE
+            </small>
+            <h2>{selected}</h2>
+            <p>
+              {overview
+                ? "Repository file"
+                : n.depth === 0
+                  ? "Changed file"
+                  : n.depth + " dependency hop(s)"}{" "}
+              · {n.commit.slice(0, 8)}
+            </p>
+            {n.depth > 0 &&
+              n.path.map((s) => (
+                <div className="path" key={s}>
+                  <ChevronRight />
+                  {s}
+                </div>
+              ))}
+            {n.depth > 0 &&
+              n.refs.map((id) => {
+                const ev: any = evidence.get(id);
+                return (
+                  ev && (
+                    <p key={id}>
+                      {ev.path}:{ev.line}
+                      <br />
+                      {ev.snippet}
+                    </p>
+                  )
+                );
+              })}
+            <h3>
+              {after.size} dependents · {before.size} dependencies
+            </h3>
+            {nearby.map((e) => {
+              const ev: any = evidence.get(e.eid);
+              const child = e.source === selected;
+              const other = child ? e.target : e.source;
+              return (
+                <div key={e.eid}>
+                  <button className="jump" onClick={() => choose(other)}>
+                    {child ? "Used by" : "Uses"} · {other}
+                  </button>
+                  {ev && (
+                    <>
+                      <small>
+                        {ev.path}:{ev.line} · {ev.commit.slice(0, 8)}
+                      </small>
+                      <pre>{ev.snippet}</pre>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            {!nearby.length && (
+              <p>
+                No resolved imports here. Framework routing and dynamic calls
+                can be implicit.
+              </p>
+            )}
+            {r.evidence
+              .filter(
+                (e) =>
+                  e.path === selected &&
+                  n.depth === 0 &&
+                  !nearby.some((x) => x.eid === e.id),
+              )
+              .slice(0, 12)
+              .map((e) => (
+                <pre key={e.id}>
+                  {e.line} · {e.snippet}
+                </pre>
+              ))}
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}
+
 function App() {
   const [r, set] = state<any>(),
     [id, open] = state(""),
     [tab, view] = state("Impact map"),
-    [selected, pick] = state(""),
     [modal, show] = state(""),
     [msg, error] = state(""),
     [models, options] = state(["static"]),
@@ -134,10 +346,10 @@ function App() {
       set(null);
       throw Error(x.stage + " " + x.error);
     }
-    if (x.nodes && !x.nodes.length)
+    if (x.nodes && !x.nodes.length && !x.repository_graph?.files.length)
       view(x.architecture?.nodes.length ? "Architecture" : "Code diff");
     set(x);
-    if (x.nodes) pick(x.nodes[0]?.id || "");
+
     return ["pending", "running"].includes(x.status);
   }
   async function launch(input, automatic = false) {
@@ -273,6 +485,8 @@ function App() {
           (x) => ["completed", "partial"].includes(x.status),
         );
         if (previous) {
+          from(previous.base_commit);
+          to(previous.target_commit);
           open(previous.id);
           return;
         }
@@ -302,7 +516,7 @@ function App() {
       ? [{ sha: value, title: "Earlier commit" }, ...data]
       : data;
   }
-  const n = r?.nodes?.find((x) => x.id === selected);
+
   return (
     <>
       <header>
@@ -521,6 +735,19 @@ function App() {
                 Export report
               </a>
             </div>
+            {(r.target_commit !== target || r.base_commit !== base) && (
+              <p className="alert">
+                Report below uses {r.base_commit.slice(0, 8)} →{" "}
+                {r.target_commit.slice(0, 8)}. Select Analyze changes to update
+                it.
+              </p>
+            )}
+            {!r.repository_graph && !r.diff_only && (
+              <p className="alert">
+                Older saved report. Run Analyze changes to index JavaScript and
+                TypeScript.
+              </p>
+            )}
             <div className="cards">
               {[
                 ["Changed files", r.files.length, FileCode2],
@@ -549,12 +776,6 @@ function App() {
                 </motion.div>
               ))}
             </div>
-            {(r.target_commit !== target || r.base_commit !== base) && (
-              <p className="purple">
-                Viewing a saved comparison. Analyze changes to show the selected
-                range.
-              </p>
-            )}
             {r.cascades?.length > 0 && (
               <button className="alert" onClick={() => view("Service cascade")}>
                 {r.cascades.length} possible service impacts · Inspect paths →
@@ -565,7 +786,7 @@ function App() {
                 {r.diff_only
                   ? r.summary
                   : r.files.length
-                    ? "No Python file graph. Check Code diff and Architecture for supported HTTP handlers."
+                    ? "No indexed source changes in this range. The repository map shows the target snapshot."
                     : "No file changes between these commits."}
               </p>
             )}
@@ -605,61 +826,7 @@ function App() {
               {tab === "Architecture" ? (
                 <Architecture r={r} />
               ) : tab === "Impact map" ? (
-                <div className="grid">
-                  <section>
-                    <h3>
-                      <Network />
-                      Dependency paths
-                    </h3>
-                    <div className="map">
-                      {n ? (
-                        <MapView r={r} selected={selected} pick={pick} />
-                      ) : (
-                        <p>
-                          {r.diff_only ? r.summary : "No Python files changed"}
-                        </p>
-                      )}
-                    </div>
-                  </section>
-                  <aside>
-                    <small className="purple">
-                      <ScanLine />
-                      SOURCE EVIDENCE
-                    </small>
-                    <h2>{selected || "No selection"}</h2>
-                    {n && (
-                      <>
-                        <p>
-                          {n.depth === 0
-                            ? "Changed file"
-                            : n.depth + " dependency hop(s)"}{" "}
-                          · {n.commit.slice(0, 8)}
-                        </p>
-                        {n.path.map((s, i) => (
-                          <div className="path" key={s}>
-                            <ChevronRight />
-                            {s}
-                          </div>
-                        ))}
-                        {r.evidence
-                          .filter(
-                            (e) =>
-                              n.refs.includes(e.id) ||
-                              (e.path === n.id && n.depth === 0),
-                          )
-                          .map((e) => (
-                            <div key={e.id}>
-                              <small>
-                                {e.path}:{e.line} · {e.commit.slice(0, 7)}
-                              </small>
-                              <pre>{e.snippet}</pre>
-                            </div>
-                          ))}
-                      </>
-                    )}
-                    <p>{r.limitations[0]}</p>
-                  </aside>
-                </div>
+                <DependencyView key={r.id} r={r} />
               ) : tab === "Service cascade" ? (
                 <article>
                   <h2>Potential failure paths</h2>
@@ -818,6 +985,8 @@ function App() {
                       error("");
                       show("");
                       view("Impact map");
+                      from(x.base_commit);
+                      to(x.target_commit);
                       open(x.id);
                     }}
                   >

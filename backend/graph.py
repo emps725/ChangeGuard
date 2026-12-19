@@ -1,4 +1,5 @@
 from backend.cascade import inspect_services
+from backend import javascript
 
 """Snapshot-level import and literal HTTP analysis. No imports of user code."""
 
@@ -28,27 +29,18 @@ def snapshot(repo, sha):
 
 
 def scripts(repo, sha):
-    result = {}
-    for b in repo.commit(sha).tree.traverse():
-        if (
-            b.type == "blob"
-            and b.mode != 0o120000
-            and b.path.endswith((".js", ".jsx", ".ts", ".tsx"))
-            and "node_modules" not in b.path.split("/")
-            and b.size <= 250000
-        ):
-            result[b.path] = b.data_stream.read().decode("utf8", "replace")
-            if len(result) >= 350:
-                break
-    return result
+    return javascript.sources(repo, sha, [])[0]
 
 
 def analyze(repo, changes, linked=None):
     base, target = changes["base_commit"], changes["target_commit"]
-    old, new = snapshot(repo, base), snapshot(repo, target)
+    warnings = []
+    old_js, old_config = javascript.sources(repo, base, warnings)
+    new_js, new_config = javascript.sources(repo, target, warnings)
+    old, new = {**snapshot(repo, base), **old_js}, {**snapshot(repo, target), **new_js}
     changed = sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
     edges = []
-    warnings = []
+
     paths = {}
     symbols = []
     evidence = []
@@ -73,7 +65,16 @@ def analyze(repo, changes, linked=None):
             return eid
 
         lines = {f: s.split("\n") for f, s in files.items()}
+        javascript.scan(
+            new_js if sha == target else old_js,
+            new_config if sha == target else old_config,
+            graph,
+            cite,
+            warnings,
+        )
         for f, src in files.items():
+            if not f.endswith(".py"):
+                continue
             try:
                 tree = ast.parse(src)
             except (SyntaxError, ValueError, RecursionError):
@@ -142,7 +143,17 @@ def analyze(repo, changes, linked=None):
                 )
             else:
                 warnings.append("Unresolved HTTP route in " + f)
+        if sha == target:
+            repository_graph = dict(
+                files=sorted(files),
+                edges=[
+                    dict(source=a, target=b, **attrs)
+                    for a, b, attrs in graph.edges(data=True)
+                ],
+            )
         for start in changed:
+            if start not in files:
+                continue
             candidates = (
                 nx.single_source_shortest_path(graph, start, cutoff=8)
                 if start in graph
@@ -167,14 +178,19 @@ def analyze(repo, changes, linked=None):
 
     def is_test(path):
         name = PurePosixPath(path).name
-        return name.startswith("test_") or name.endswith("_test.py")
+        if name.endswith(".py"):
+            return name.startswith("test_") or name.endswith("_test.py")
+        return (
+            name.rsplit(".", 1)[0].endswith((".test", ".spec"))
+            or "__tests__" in PurePosixPath(path).parts
+        )
 
     tests = sorted(f for f in new if is_test(f))
     affected_tests = [f for f in tests if f in paths and paths[f]["commit"] == target]
     context = linked or {}
     services = inspect_services(
-        {**old, **scripts(repo, base), **context},
-        {**new, **scripts(repo, target), **context},
+        {**old, **context},
+        {**new, **context},
     )
 
     ranked = []
@@ -184,6 +200,7 @@ def analyze(repo, changes, linked=None):
     ranked.sort(key=lambda item: (item["hops"], item["file"]))
     return dict(
         **services,
+        repository_graph=repository_graph,
         test_plan=ranked,
         removed_fields=removed,
         tests=affected_tests,
