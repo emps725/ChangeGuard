@@ -1,0 +1,24 @@
+{
+  "schema_version": "1",
+  "manifest_id": "synthetic_held_out",
+  "version": "1",
+  "split": "held_out",
+  "synthetic": true,
+  "scenarios": [
+    {
+      "scenario_id": "syn-held-11",
+      "split": "held_out",
+      "repository_id": "demostore",
+      "base_commit": "cccccccccccccccccccccccccccccccccccccccc",
+      "target_commit": "000000000000000000000000000000000000000b",
+      "category": "response field rename",
+      "changed_components": [
+        "payment.py"
+      ],
+      "impacted_components": [
+        "order.py"
+      ],
+      "ground_truth_source": "invented for metric tests"
+    }
+  ]
+}

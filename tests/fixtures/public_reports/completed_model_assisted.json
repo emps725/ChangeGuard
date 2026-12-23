@@ -1,0 +1,154 @@
+{
+  "analysis_id": "sample-model-assisted",
+  "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "caveats": [
+    {
+      "component_id": "order.py",
+      "text": "Static reachability only; no runtime failure was shown."
+    },
+    {
+      "component_id": "checkout.py",
+      "text": "Static reachability only; no runtime failure was shown."
+    }
+  ],
+  "evidence": [
+    {
+      "commit_side": "target",
+      "evidence_id": "E1",
+      "line": 1,
+      "path": "order.py",
+      "provenance": "static analysis, checked against the snapshot"
+    },
+    {
+      "commit_side": "target",
+      "evidence_id": "E2",
+      "line": 1,
+      "path": "checkout.py",
+      "provenance": "static analysis, checked against the snapshot"
+    },
+    {
+      "commit_side": "base",
+      "evidence_id": "E3",
+      "line": 2,
+      "path": "payment.py",
+      "provenance": "static analysis, checked against the snapshot"
+    }
+  ],
+  "findings": [
+    {
+      "component_id": "payment.py",
+      "evidence_ids": [
+        "E3"
+      ],
+      "impact": "changed",
+      "observation": "changed_in_diff",
+      "path": [
+        "payment.py"
+      ],
+      "reason": "payment.py was changed.",
+      "severity": "unknown",
+      "severity_reason": "No approved rule assigns a severity to a single finding.",
+      "support": "supported"
+    },
+    {
+      "component_id": "order.py",
+      "evidence_ids": [
+        "E1"
+      ],
+      "impact": "direct",
+      "observation": "predicted_not_observed",
+      "path": [
+        "payment.py",
+        "order.py"
+      ],
+      "reason": "Possible impact through the static dependency path payment.py -> order.py.",
+      "severity": "unknown",
+      "severity_reason": "No approved rule assigns a severity to a single finding.",
+      "support": "conditional"
+    },
+    {
+      "component_id": "checkout.py",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "impact": "indirect",
+      "observation": "predicted_not_observed",
+      "path": [
+        "payment.py",
+        "order.py",
+        "checkout.py"
+      ],
+      "reason": "Possible impact through the static dependency path payment.py -> order.py -> checkout.py.",
+      "severity": "unknown",
+      "severity_reason": "No approved rule assigns a severity to a single finding.",
+      "support": "conditional"
+    }
+  ],
+  "impacts": [
+    "payment.py was changed.",
+    "order.py may be affected (direct) through the static dependency path payment.py -> order.py. Not observed at runtime.",
+    "checkout.py may be affected (indirect) through the static dependency path payment.py -> order.py -> checkout.py. Not observed at runtime."
+  ],
+  "limitations": [
+    "Impacts come from static analysis; no code or tests were run.",
+    "The risk score is a priority heuristic, not a probability of failure.",
+    "No test result is known."
+  ],
+  "mechanisms": [],
+  "messages": [],
+  "observed_test_results": [],
+  "open_questions": [],
+  "recommendations": [
+    {
+      "origin": "model_assisted",
+      "text": "AI-selected suggestion: Check order.py against the change in payment.py."
+    }
+  ],
+  "repository_id": "sample-repository",
+  "risk": {
+    "basis": [
+      "Dependency: share of eligible components affected; a direct dependent counts 1, an indirect one 0.5.",
+      "Compatibility: 100 for a confirmed static incompatibility, 60 for a conditional one, 0 when compatibility is demonstrated.",
+      "Testing gap: share of impacted components with no discovered test mapped to them. A mapped test is not proof of coverage."
+    ],
+    "contributions": {
+      "compatibility": 35.0,
+      "dependency": 20.0,
+      "testing_gap": 25.0
+    },
+    "evidence_ids": [
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "factors": {
+      "compatibility": 100.0,
+      "dependency": 50.0,
+      "testing_gap": 100.0
+    },
+    "formula": "R = 0.40*D + 0.35*C + 0.25*T",
+    "level": "high",
+    "rules_version": "v1",
+    "score": 80.0,
+    "unknown_factors": [],
+    "unknown_reasons": [],
+    "weights": {
+      "compatibility": 0.35,
+      "dependency": 0.4,
+      "testing_gap": 0.25
+    }
+  },
+  "schema_version": "1",
+  "status": "completed",
+  "summary": "Risk score 80 (high), rules v1: dependency 50, compatibility 100, testing gap 100. 1 changed and 2 possibly affected component(s) passed validation. The score is an uncalibrated priority heuristic, not a probability of failure.",
+  "target_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tests": [
+    {
+      "kind": "proposed",
+      "name": "AI-proposed, not yet written: contract test for order.py against the change in payment.py.",
+      "origin": "model_assisted",
+      "test_file": null
+    }
+  ]
+}

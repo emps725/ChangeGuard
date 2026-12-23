@@ -1,0 +1,51 @@
+{
+  "schema_version": "1",
+  "manifest_id": "synthetic_development",
+  "version": "1",
+  "split": "development",
+  "synthetic": true,
+  "scenarios": [
+    {
+      "scenario_id": "syn-dev-01",
+      "split": "development",
+      "repository_id": "demostore",
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "category": "response field rename",
+      "changed_components": [
+        "payment.py"
+      ],
+      "impacted_components": [
+        "order.py",
+        "checkout.py"
+      ],
+      "ground_truth_source": "invented for metric tests"
+    },
+    {
+      "scenario_id": "syn-dev-02",
+      "split": "development",
+      "repository_id": "demostore",
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_commit": "0000000000000000000000000000000000000002",
+      "category": "response field rename",
+      "changed_components": [
+        "payment.py"
+      ],
+      "impacted_components": [],
+      "ground_truth_source": "invented for metric tests"
+    },
+    {
+      "scenario_id": "syn-dev-03",
+      "split": "development",
+      "repository_id": "demostore",
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_commit": "0000000000000000000000000000000000000003",
+      "category": "response field rename",
+      "changed_components": [
+        "payment.py"
+      ],
+      "impacted_components": null,
+      "ground_truth_source": null
+    }
+  ]
+}

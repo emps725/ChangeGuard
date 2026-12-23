@@ -1,0 +1,42 @@
+{
+  "ai_consent_denied": {
+    "description": "No consent to use a model."
+  },
+  "ai_disabled": {
+    "description": "AI turned off."
+  },
+  "b007_score_discrepancy": {
+    "description": "UNRESOLVED (B-007): the existing app scores the same inputs differently.",
+    "existing_app_score": 76.5,
+    "note": "Not part of the report schema. Neither score is calibrated.",
+    "review_score": 66.0,
+    "unresolved_issue": "B-007"
+  },
+  "completed_high_risk": {
+    "description": "High risk, rule-based suggestions."
+  },
+  "completed_low_risk": {
+    "description": "Low risk; an existing test was discovered."
+  },
+  "completed_model_assisted": {
+    "description": "Model-assisted suggestions."
+  },
+  "oversized_repository": {
+    "description": "Over the analysis limit."
+  },
+  "partial_missing_evidence": {
+    "description": "Evidence failed verification."
+  },
+  "partial_provider_failure": {
+    "description": "Provider failed; rule-based."
+  },
+  "truncated_diff": {
+    "description": "The diff was truncated."
+  },
+  "unknown_score": {
+    "description": "Score is null: factors are unknown."
+  },
+  "verified_field_use": {
+    "description": "A checked field read; conditional."
+  }
+}

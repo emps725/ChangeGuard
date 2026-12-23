@@ -1,0 +1,140 @@
+{
+  "analysis_id": "sample-missing-evidence",
+  "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "caveats": [
+    {
+      "component_id": "order.py",
+      "text": "Static reachability only; no runtime failure was shown."
+    }
+  ],
+  "evidence": [
+    {
+      "commit_side": "target",
+      "evidence_id": "E1",
+      "line": 1,
+      "path": "order.py",
+      "provenance": "static analysis, checked against the snapshot"
+    },
+    {
+      "commit_side": "base",
+      "evidence_id": "E3",
+      "line": 2,
+      "path": "payment.py",
+      "provenance": "static analysis, checked against the snapshot"
+    }
+  ],
+  "findings": [
+    {
+      "component_id": "payment.py",
+      "evidence_ids": [
+        "E3"
+      ],
+      "impact": "changed",
+      "observation": "changed_in_diff",
+      "path": [
+        "payment.py"
+      ],
+      "reason": "payment.py was changed.",
+      "severity": "unknown",
+      "severity_reason": "No approved rule assigns a severity to a single finding.",
+      "support": "supported"
+    },
+    {
+      "component_id": "order.py",
+      "evidence_ids": [
+        "E1"
+      ],
+      "impact": "direct",
+      "observation": "predicted_not_observed",
+      "path": [
+        "payment.py",
+        "order.py"
+      ],
+      "reason": "Possible impact through the static dependency path payment.py -> order.py.",
+      "severity": "unknown",
+      "severity_reason": "No approved rule assigns a severity to a single finding.",
+      "support": "conditional"
+    }
+  ],
+  "impacts": [
+    "payment.py was changed.",
+    "order.py may be affected (direct) through the static dependency path payment.py -> order.py. Not observed at runtime."
+  ],
+  "limitations": [
+    "Impacts come from static analysis; no code or tests were run.",
+    "The risk score is a priority heuristic, not a probability of failure.",
+    "AI assistance is disabled; this is static analysis only.",
+    "Some evidence failed validation. Components may be missing.",
+    "No test result is known."
+  ],
+  "mechanisms": [],
+  "messages": [
+    "Some results could not be verified and were left out."
+  ],
+  "observed_test_results": [],
+  "open_questions": [
+    "1 finding(s) could not be verified and are excluded.",
+    "Unknown compatibility: There is no deterministic compatibility evidence.",
+    "Unknown testing gap: No tests were discovered."
+  ],
+  "recommendations": [
+    {
+      "origin": "rule_based",
+      "text": "Rule-based suggestion: Check order.py against the change in payment.py."
+    }
+  ],
+  "repository_id": "sample-repository",
+  "risk": {
+    "basis": [
+      "Dependency: share of eligible components affected; a direct dependent counts 1, an indirect one 0.5."
+    ],
+    "contributions": {
+      "compatibility": null,
+      "dependency": 20.0,
+      "testing_gap": null
+    },
+    "evidence_ids": [
+      "E1"
+    ],
+    "factors": {
+      "compatibility": null,
+      "dependency": 50.0,
+      "testing_gap": null
+    },
+    "formula": "R = 0.40*D + 0.35*C + 0.25*T",
+    "level": "unknown",
+    "rules_version": "v1",
+    "score": null,
+    "unknown_factors": [
+      "compatibility",
+      "testing_gap"
+    ],
+    "unknown_reasons": [
+      {
+        "factor": "compatibility",
+        "reason": "There is no deterministic compatibility evidence."
+      },
+      {
+        "factor": "testing_gap",
+        "reason": "No tests were discovered."
+      }
+    ],
+    "weights": {
+      "compatibility": 0.35,
+      "dependency": 0.4,
+      "testing_gap": 0.25
+    }
+  },
+  "schema_version": "1",
+  "status": "partial",
+  "summary": "Risk score unknown, rules v1: dependency 50, compatibility unknown, testing gap unknown. 1 changed and 1 possibly affected component(s) passed validation. The score is an uncalibrated priority heuristic, not a probability of failure.",
+  "target_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tests": [
+    {
+      "kind": "proposed",
+      "name": "Rule-proposed, not yet written: integration test for order.py against the change in payment.py.",
+      "origin": "rule_based",
+      "test_file": null
+    }
+  ]
+}
