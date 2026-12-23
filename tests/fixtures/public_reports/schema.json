@@ -1,0 +1,681 @@
+{
+  "$defs": {
+    "ImpactClass": {
+      "enum": [
+        "changed",
+        "direct",
+        "indirect"
+      ],
+      "title": "ImpactClass",
+      "type": "string"
+    },
+    "Origin": {
+      "description": "Where a suggestion came from. The wording is always ours.",
+      "enum": [
+        "model_assisted",
+        "rule_based",
+        "discovered"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "PublicCaveat": {
+      "additionalProperties": false,
+      "properties": {
+        "component_id": {
+          "title": "Component Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "component_id",
+        "text"
+      ],
+      "title": "PublicCaveat",
+      "type": "object"
+    },
+    "PublicEvidence": {
+      "additionalProperties": false,
+      "description": "A pointer to a line. It never carries the line's text.",
+      "properties": {
+        "commit_side": {
+          "enum": [
+            "base",
+            "target"
+          ],
+          "title": "Commit Side",
+          "type": "string"
+        },
+        "evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence Id"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "provenance": {
+          "title": "Provenance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "path",
+        "line",
+        "commit_side",
+        "provenance"
+      ],
+      "title": "PublicEvidence",
+      "type": "object"
+    },
+    "PublicFactors": {
+      "additionalProperties": false,
+      "properties": {
+        "compatibility": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Compatibility"
+        },
+        "dependency": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dependency"
+        },
+        "testing_gap": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Testing Gap"
+        }
+      },
+      "required": [
+        "dependency",
+        "compatibility",
+        "testing_gap"
+      ],
+      "title": "PublicFactors",
+      "type": "object"
+    },
+    "PublicFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "component_id": {
+          "title": "Component Id",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "impact": {
+          "$ref": "#/$defs/ImpactClass"
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "enum": [
+                "changed_in_diff",
+                "predicted_not_observed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation"
+        },
+        "path": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "severity": {
+          "$ref": "#/$defs/RiskLevel",
+          "default": "unknown"
+        },
+        "severity_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "No approved rule assigns a severity to a single finding.",
+          "title": "Severity Reason"
+        },
+        "support": {
+          "$ref": "#/$defs/Support"
+        }
+      },
+      "required": [
+        "component_id",
+        "impact",
+        "support",
+        "path",
+        "evidence_ids"
+      ],
+      "title": "PublicFinding",
+      "type": "object"
+    },
+    "PublicMechanism": {
+      "additionalProperties": false,
+      "description": "Why a consumer might be affected. Never a confirmed or observed failure.",
+      "properties": {
+        "changed_path": {
+          "title": "Changed Path",
+          "type": "string"
+        },
+        "consumer_line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Consumer Line"
+        },
+        "consumer_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Consumer Path"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "function": {
+          "title": "Function",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "field_read",
+            "field_removal"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "line_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Line Source"
+        },
+        "observed_at_runtime": {
+          "const": false,
+          "default": false,
+          "title": "Observed At Runtime",
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "conditional",
+            "removal_only"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "uncertainty": {
+          "title": "Uncertainty",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "changed_path",
+        "function",
+        "field",
+        "consumer_path",
+        "consumer_line",
+        "line_source",
+        "evidence_ids",
+        "uncertainty"
+      ],
+      "title": "PublicMechanism",
+      "type": "object"
+    },
+    "PublicRecommendation": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "origin"
+      ],
+      "title": "PublicRecommendation",
+      "type": "object"
+    },
+    "PublicRisk": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Basis",
+          "type": "array"
+        },
+        "contributions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PublicFactors"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "factors": {
+          "$ref": "#/$defs/PublicFactors"
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formula"
+        },
+        "level": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "rules_version": {
+          "title": "Rules Version",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "unknown_factors": {
+          "items": {
+            "enum": [
+              "dependency",
+              "compatibility",
+              "testing_gap"
+            ],
+            "type": "string"
+          },
+          "title": "Unknown Factors",
+          "type": "array"
+        },
+        "unknown_reasons": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PublicUnknown"
+          },
+          "title": "Unknown Reasons",
+          "type": "array"
+        },
+        "weights": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PublicFactors"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "score",
+        "level",
+        "rules_version",
+        "factors",
+        "unknown_factors"
+      ],
+      "title": "PublicRisk",
+      "type": "object"
+    },
+    "PublicTest": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/TestKind"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "test_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Test File"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "test_file",
+        "origin"
+      ],
+      "title": "PublicTest",
+      "type": "object"
+    },
+    "PublicUnknown": {
+      "additionalProperties": false,
+      "properties": {
+        "factor": {
+          "enum": [
+            "dependency",
+            "compatibility",
+            "testing_gap"
+          ],
+          "title": "Factor",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "factor",
+        "reason"
+      ],
+      "title": "PublicUnknown",
+      "type": "object"
+    },
+    "RiskLevel": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "unknown"
+      ],
+      "title": "RiskLevel",
+      "type": "string"
+    },
+    "Support": {
+      "enum": [
+        "supported",
+        "conditional",
+        "unresolved"
+      ],
+      "title": "Support",
+      "type": "string"
+    },
+    "TestKind": {
+      "enum": [
+        "existing_discovered",
+        "proposed"
+      ],
+      "title": "TestKind",
+      "type": "string"
+    },
+    "WorkflowStatus": {
+      "enum": [
+        "pending",
+        "running",
+        "completed",
+        "partial",
+        "failed"
+      ],
+      "title": "WorkflowStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "analysis_id": {
+      "title": "Analysis Id",
+      "type": "string"
+    },
+    "base_commit": {
+      "pattern": "^[0-9a-f]{40}$",
+      "title": "Base Commit",
+      "type": "string"
+    },
+    "caveats": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PublicCaveat"
+      },
+      "title": "Caveats",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/PublicEvidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/PublicFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "impacts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Impacts",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "mechanisms": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PublicMechanism"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+    },
+    "messages": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Messages",
+      "type": "array"
+    },
+    "observed_test_results": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Observed Test Results",
+      "type": "array"
+    },
+    "open_questions": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Open Questions",
+      "type": "array"
+    },
+    "recommendations": {
+      "items": {
+        "$ref": "#/$defs/PublicRecommendation"
+      },
+      "title": "Recommendations",
+      "type": "array"
+    },
+    "repository_id": {
+      "title": "Repository Id",
+      "type": "string"
+    },
+    "risk": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PublicRisk"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema_version": {
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/WorkflowStatus"
+    },
+    "summary": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Summary"
+    },
+    "target_commit": {
+      "pattern": "^[0-9a-f]{40}$",
+      "title": "Target Commit",
+      "type": "string"
+    },
+    "tests": {
+      "items": {
+        "$ref": "#/$defs/PublicTest"
+      },
+      "title": "Tests",
+      "type": "array"
+    }
+  },
+  "required": [
+    "analysis_id",
+    "repository_id",
+    "base_commit",
+    "target_commit",
+    "status",
+    "summary",
+    "risk",
+    "findings",
+    "impacts",
+    "recommendations",
+    "tests",
+    "observed_test_results",
+    "evidence",
+    "limitations",
+    "messages"
+  ],
+  "title": "PublicReport",
+  "type": "object"
+}

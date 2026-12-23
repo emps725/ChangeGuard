@@ -1,0 +1,75 @@
+{
+  "analysis_id": "sample-oversized",
+  "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "caveats": [],
+  "evidence": [],
+  "findings": [],
+  "impacts": [],
+  "limitations": [
+    "Impacts come from static analysis; no code or tests were run.",
+    "The risk score is a priority heuristic, not a probability of failure.",
+    "AI assistance is disabled; this is static analysis only.",
+    "The repository is over the analysis limit; impact is unknown.",
+    "No test result is known.",
+    "No impact was verified. This does not show the change is safe."
+  ],
+  "mechanisms": [],
+  "messages": [
+    "The analysis inputs were incomplete or inconsistent."
+  ],
+  "observed_test_results": [],
+  "open_questions": [
+    "Unknown dependency: No dependency analysis is available.",
+    "Unknown compatibility: No dependency analysis is available.",
+    "Unknown testing gap: No dependency analysis is available."
+  ],
+  "recommendations": [],
+  "repository_id": "sample-repository",
+  "risk": {
+    "basis": [],
+    "contributions": {
+      "compatibility": null,
+      "dependency": null,
+      "testing_gap": null
+    },
+    "evidence_ids": [],
+    "factors": {
+      "compatibility": null,
+      "dependency": null,
+      "testing_gap": null
+    },
+    "formula": "R = 0.40*D + 0.35*C + 0.25*T",
+    "level": "unknown",
+    "rules_version": "v1",
+    "score": null,
+    "unknown_factors": [
+      "dependency",
+      "compatibility",
+      "testing_gap"
+    ],
+    "unknown_reasons": [
+      {
+        "factor": "dependency",
+        "reason": "No dependency analysis is available."
+      },
+      {
+        "factor": "compatibility",
+        "reason": "No dependency analysis is available."
+      },
+      {
+        "factor": "testing_gap",
+        "reason": "No dependency analysis is available."
+      }
+    ],
+    "weights": {
+      "compatibility": 0.35,
+      "dependency": 0.4,
+      "testing_gap": 0.25
+    }
+  },
+  "schema_version": "1",
+  "status": "partial",
+  "summary": null,
+  "target_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tests": []
+}

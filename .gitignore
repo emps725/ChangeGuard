@@ -10,3 +10,6 @@ workspace/
 
 node_modules/
 dist/
+
+# Member 1B PRD / Master Specification
+ChangeGuard_Member1B_Claude_Master_Spec.md
